@@ -2,24 +2,25 @@ CASO BASE - lambda = 1.5 clientes/h, servidores (1, 3, 1), 30 réplicas de un d�
 
 Wq_Recepción             2.51 +/- 0.84
 W_Recepción             14.28 +/- 1.01
-Lq_Recepción             0.06 +/- 0.02
+Lq_Recepción             0.07 +/- 0.02
 L_Recepción              0.35 +/- 0.05
 rho_Recepción            0.28 +/- 0.03
 Wq_Reparación            1.50 +/- 1.02
 W_Reparación            59.28 +/- 3.26
-Lq_Reparación            0.04 +/- 0.03
-L_Reparación             1.12 +/- 0.16
+Lq_Reparación            0.05 +/- 0.03
+L_Reparación             1.22 +/- 0.16
 rho_Reparación           0.39 +/- 0.05
 Wq_Control               1.18 +/- 0.36
 W_Control               12.73 +/- 0.48
 Lq_Control               0.02 +/- 0.01
 L_Control                0.24 +/- 0.04
 rho_Control              0.22 +/- 0.03
-W_sistema               71.56 +/- 5.39
+W_sistema               78.06 +/- 5.49
+W_reparados             90.38 +/- 4.58
 reparados                9.37 +/- 1.43
 pendientes_cierre        1.97 +/- 0.53
 
 Economía mensual (reparados/día x 26 días x $33,000 de margen):
-  ingresos $8,036,600 - costos $4,550,000 = utilidad $3,486,600
+  margen $8,036,600 - costos $4,550,000 = utilidad $3,486,600
 
 Guardado en resultados/caso_base.csv

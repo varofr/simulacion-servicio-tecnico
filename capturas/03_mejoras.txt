@@ -1,48 +1,48 @@
 MEJORAS - modelo de mes continuo (26 días), 30 réplicas, media +/- IC 95%
 
 A0 Caso base: 3 técnicos  (lambda = 1.5/h)
-   Wq reparación    4.8 +/-   0.8 min | rho reparación 0.46 | W sistema   87.2 +/-   1.6 min
+   Wq reparación    4.8 +/-   0.8 min | rho reparación 0.46 | W sistema   87.5 +/-   1.6 min | W reparados  100.3 +/-   1.7 min
    entregados el mismo día  82.3% | pendientes al cierre día 26   2.5 (máx. 6.1) | lambda máx. teórico 3.18/h
-   reparados/día 11.20 -> ingresos $9,609,600 - costos $4,550,000 = utilidad $5,059,600
+   reparados/día 11.20 -> margen $9,609,600 - costos $4,550,000 = utilidad $5,059,600
 
 A1 2 técnicos  (lambda = 1.5/h)
-   Wq reparación   31.0 +/-   4.2 min | rho reparación 0.69 | W sistema  109.5 +/-   4.4 min
+   Wq reparación   31.0 +/-   4.2 min | rho reparación 0.69 | W sistema  110.0 +/-   4.4 min | W reparados  128.2 +/-   4.9 min
    entregados el mismo día  76.6% | pendientes al cierre día 26   2.7 (máx. 7.6) | lambda máx. teórico 2.12/h
-   reparados/día 11.24 -> ingresos $9,643,700 - costos $3,800,000 = utilidad $5,843,700
+   reparados/día 11.24 -> margen $9,643,700 - costos $3,800,000 = utilidad $5,843,700
 
 A2 2 técnicos + 1 media jornada  (lambda = 1.5/h)
-   Wq reparación    9.7 +/-   1.0 min | rho reparación 0.56 | W sistema   92.0 +/-   1.4 min
-   entregados el mismo día  82.4% | pendientes al cierre día 26   2.0 (máx. 5.8) | lambda máx. teórico 2.65/h
-   reparados/día 11.36 -> ingresos $9,750,400 - costos $4,175,000 = utilidad $5,575,400
+   Wq reparación   14.6 +/-   1.7 min | rho reparación 0.56 | W sistema   97.3 +/-   1.9 min | W reparados  111.7 +/-   2.4 min
+   entregados el mismo día  82.3% | pendientes al cierre día 26   1.8 (máx. 6.2) | lambda máx. teórico 2.65/h
+   reparados/día 11.26 -> margen $9,658,000 - costos $4,175,000 = utilidad $5,483,000
 
 B0 Sin cambios: 3 técnicos  (lambda = 3.0/h)
-   Wq reparación  128.2 +/-  23.9 min | rho reparación 0.93 | W sistema  207.8 +/-  21.7 min
+   Wq reparación  128.2 +/-  23.9 min | rho reparación 0.93 | W sistema  210.1 +/-  22.3 min | W reparados  245.0 +/-  27.2 min
    entregados el mismo día  56.8% | pendientes al cierre día 26  11.8 (máx. 23.8) | lambda máx. teórico 3.18/h
-   reparados/día 22.46 -> ingresos $19,270,900 - costos $4,550,000 = utilidad $14,720,900
+   reparados/día 22.46 -> margen $19,270,900 - costos $4,550,000 = utilidad $14,720,900
 
 B1 3 técnicos + 1 media jornada  (lambda = 3.0/h)
-   Wq reparación   15.8 +/-   1.5 min | rho reparación 0.81 | W sistema  106.5 +/-   2.2 min
-   entregados el mismo día  79.3% | pendientes al cierre día 26   6.5 (máx. 11.6) | lambda máx. teórico 3.71/h
-   reparados/día 22.67 -> ingresos $19,450,200 - costos $4,925,000 = utilidad $14,525,200
+   Wq reparación   28.6 +/-   3.4 min | rho reparación 0.80 | W sistema  117.9 +/-   3.9 min | W reparados  135.6 +/-   4.3 min
+   entregados el mismo día  77.4% | pendientes al cierre día 26   5.5 (máx. 12.5) | lambda máx. teórico 3.71/h
+   reparados/día 22.44 -> margen $19,254,400 - costos $4,925,000 = utilidad $14,329,400
 
 B2 4 técnicos  (lambda = 3.0/h)
-   Wq reparación   10.6 +/-   1.2 min | rho reparación 0.70 | W sistema  100.8 +/-   1.6 min
+   Wq reparación   10.6 +/-   1.2 min | rho reparación 0.70 | W sistema  101.2 +/-   1.7 min | W reparados  115.5 +/-   1.9 min
    entregados el mismo día  79.5% | pendientes al cierre día 26   5.9 (máx. 11.1) | lambda máx. teórico 4.24/h
-   reparados/día 22.71 -> ingresos $19,484,300 - costos $5,300,000 = utilidad $14,184,300
+   reparados/día 22.71 -> margen $19,484,300 - costos $5,300,000 = utilidad $14,184,300
 
 B3 Retrabajo 3%  (lambda = 3.0/h)
-   Wq reparación   52.5 +/-   8.1 min | rho reparación 0.86 | W sistema  129.1 +/-   7.3 min
+   Wq reparación   52.5 +/-   8.1 min | rho reparación 0.86 | W sistema  129.9 +/-   7.4 min | W reparados  150.4 +/-   8.7 min
    entregados el mismo día  72.5% | pendientes al cierre día 26   7.0 (máx. 14.9) | lambda máx. teórico 3.42/h
-   reparados/día 22.35 -> ingresos $19,173,000 - costos $4,550,000 = utilidad $14,623,000
+   reparados/día 22.35 -> margen $19,173,000 - costos $4,550,000 = utilidad $14,623,000
 
 B4 Retrabajo 3% con +5 min por reparación  (lambda = 3.0/h)
-   Wq reparación  158.1 +/-  44.9 min | rho reparación 0.93 | W sistema  222.9 +/-  37.6 min
+   Wq reparación  158.1 +/-  44.9 min | rho reparación 0.93 | W sistema  226.9 +/-  39.3 min | W reparados  264.9 +/-  46.5 min
    entregados el mismo día  55.5% | pendientes al cierre día 26  14.4 (máx. 24.4) | lambda máx. teórico 3.16/h
-   reparados/día 22.25 -> ingresos $19,092,700 - costos $4,550,000 = utilidad $14,542,700
+   reparados/día 22.25 -> margen $19,092,700 - costos $4,550,000 = utilidad $14,542,700
 
 B5 3 técnicos + media jornada + retrabajo 3%  (lambda = 3.0/h)
-   Wq reparación   10.9 +/-   1.1 min | rho reparación 0.75 | W sistema   95.2 +/-   1.8 min
-   entregados el mismo día  81.0% | pendientes al cierre día 26   4.5 (máx. 10.7) | lambda máx. teórico 3.99/h
-   reparados/día 22.82 -> ingresos $19,582,200 - costos $4,925,000 = utilidad $14,657,200
+   Wq reparación   20.6 +/-   2.0 min | rho reparación 0.75 | W sistema  104.0 +/-   2.2 min | W reparados  119.1 +/-   2.4 min
+   entregados el mismo día  79.7% | pendientes al cierre día 26   4.8 (máx. 11.2) | lambda máx. teórico 3.99/h
+   reparados/día 22.78 -> margen $19,547,000 - costos $4,925,000 = utilidad $14,622,000
 
 Margen por reparación $33,000, 26 días/mes. Guardado en resultados/mejoras.csv

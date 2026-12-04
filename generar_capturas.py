@@ -19,7 +19,7 @@ FONDO, TEXTO, PROMPT, BARRA = "#1e1e1e", "#d4d4d4", "#6a9955", "#2d2d2d"
 
 def fuente(tam):
     for ruta in ["DejaVuSansMono.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-                 "C:/Windows/Fonts/consola.ttf"]:
+                 "C:/Windows/Fonts/consola.ttf", "/System/Library/Fonts/Menlo.ttc"]:
         try:
             return ImageFont.truetype(ruta, tam)
         except OSError:
@@ -48,7 +48,8 @@ if __name__ == "__main__":
     os.makedirs("capturas", exist_ok=True)
     for nombre, script in SCRIPTS:
         salida = subprocess.run([sys.executable, script], capture_output=True, text=True,
-                                encoding="utf-8", check=True).stdout
+                                encoding="utf-8", check=True,
+                                env={**os.environ, "PYTHONIOENCODING": "utf-8"}).stdout
         with open(f"capturas/{nombre}.txt", "w", encoding="utf-8") as fh:
             fh.write(salida)
         dibujar(f"python {script}", salida, f"capturas/{nombre}.png")

@@ -44,11 +44,12 @@ def main(tecnicos=TECNICOS, sufijo=""):
 
     # ---------- A) modelo de un día ----------
     cols_dia = ["Wq_Recepción", "Wq_Reparación", "Wq_Control", "rho_Recepción",
-                "rho_Reparación", "rho_Control", "W_sistema", "reparados", "pendientes_cierre"]
+                "rho_Reparación", "rho_Control", "W_sistema", "W_reparados", "reparados",
+                "pendientes_cierre"]
     filas_dia = []
     print("\nA) UN DÍA (abre vacío, corta a las 19:00) - medias")
     print(f"{'lam/h':>5} {'Wq_rec':>7} {'Wq_rep':>7} {'Wq_ctl':>7} {'rho_rec':>7} "
-          f"{'rho_rep':>7} {'rho_ctl':>7} {'W_sis':>6} {'repar':>6} {'pend':>5}")
+          f"{'rho_rep':>7} {'rho_ctl':>7} {'W_sis':>6} {'W_rep':>6} {'repar':>6} {'pend':>5}")
     for lam_h in LAMBDAS_H:
         r = correr_escenario(lam_h / 60, tecnicos)
         fila = {"lambda_h": lam_h}
@@ -56,18 +57,18 @@ def main(tecnicos=TECNICOS, sufijo=""):
             fila[c], fila[c + "_ic"] = r[c]
         filas_dia.append(fila)
         print(f"{lam_h:5.2f} " + " ".join(
-            f"{fila[c]:{6 if c in ('W_sistema', 'reparados') else 5 if c == 'pendientes_cierre' else 7}.2f}"
+            f"{fila[c]:{6 if c in ('W_sistema', 'W_reparados', 'reparados') else 5 if c == 'pendientes_cierre' else 7}.2f}"
             for c in cols_dia))
     escribir(f"resultados/carga_dia{sufijo}.csv", filas_dia)
 
     # ---------- B) modelo de mes continuo ----------
     cols_mes = ["Wq_Recepción", "Wq_Reparación", "Wq_Control", "rho_Recepción",
-                "rho_Reparación", "rho_Control", "W_sistema", "reparados_dia", "pct_mismo_dia",
+                "rho_Reparación", "rho_Control", "W_sistema", "W_reparados", "reparados_dia", "pct_mismo_dia",
                 "pendientes_dia1", "pendientes_fin_mes", "pendientes_max"]
     filas_mes, curvas = [], []
     print("\nB) MES CONTINUO (26 días, los pendientes pasan al día siguiente) - medias")
     print(f"{'lam/h':>5} {'Wq_rep':>7} {'rho_rec':>7} {'rho_rep':>7} {'rho_ctl':>7} "
-          f"{'W_sis':>7} {'rep/día':>7} {'%mismo':>6} {'pend_d1':>7} {'pend_d26':>8}")
+          f"{'W_sis':>7} {'W_rep':>7} {'rep/día':>7} {'%mismo':>6} {'pend_d1':>7} {'pend_d26':>8}")
     for lam_h in LAMBDAS_H:
         r, c = correr_mes(lam_h / 60, tecnicos)
         fila = {"lambda_h": lam_h}
@@ -79,7 +80,7 @@ def main(tecnicos=TECNICOS, sufijo=""):
                                               for d, v in enumerate(prom_dia)}})
         print(f"{lam_h:5.2f} {fila['Wq_Reparación']:7.1f} {fila['rho_Recepción']:7.2f} "
               f"{fila['rho_Reparación']:7.2f} {fila['rho_Control']:7.2f} "
-              f"{fila['W_sistema']:7.1f} {fila['reparados_dia']:7.2f} {fila['pct_mismo_dia']:6.1f} "
+              f"{fila['W_sistema']:7.1f} {fila['W_reparados']:7.1f} {fila['reparados_dia']:7.2f} {fila['pct_mismo_dia']:6.1f} "
               f"{fila['pendientes_dia1']:7.1f} {fila['pendientes_fin_mes']:8.1f}")
     escribir(f"resultados/carga_mes{sufijo}.csv", filas_mes)
     escribir(f"resultados/carga_mes_curvas{sufijo}.csv", curvas)

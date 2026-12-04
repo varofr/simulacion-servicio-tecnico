@@ -46,7 +46,12 @@ def servidores_ciw(n):
     if n == int(n):
         return int(n)
     base = int(n)
-    return ciw.Schedule(numbers_of_servers=[base, base + 1], shift_end_dates=[270, T])
+    # En cada cambio de turno CIW retira a todos los servidores y crea los del turno nuevo.
+    # Con preemption=False los técnicos ocupados terminan su equipo aunque ya entró el turno
+    # nuevo, y llegan a trabajar más técnicos que los del turno (hasta 7 con 3 + media jornada).
+    # Con "resume" el equipo en curso lo retoma un técnico del turno nuevo desde donde quedó.
+    return ciw.Schedule(numbers_of_servers=[base, base + 1], shift_end_dates=[270, T],
+                        preemption="resume")
 
 
 def crear_red(lam=LAMBDA, tecnicos=3, servidores=None, p_retrabajo=P_RETRABAJO,
@@ -83,42 +88,88 @@ def en_sistema(Q):
     return sum(len(n.all_individuals) for n in Q.transitive_nodes)
 
 
+def registros(Q):
+    """Registros de servicio, incluidos los tramos interrumpidos por un cambio de turno."""
+    return [r for r in Q.get_all_records() if r.record_type in ("service", "interrupted service")]
+
+
+def tramo(r):
+    """Minutos de servicio de un registro (un tramo interrumpido termina al cambiar el turno)."""
+    return r.service_time if r.record_type == "service" else r.exit_date - r.service_start_date
+
+
+def pasos(recs, nodo_id):
+    """
+    Cada paso terminado de un equipo por una estación: (llegada, salida, servicio total).
+    Si el servicio se interrumpió en un cambio de turno, CIW deja un registro por tramo y el
+    registro final cuenta como espera lo ya atendido; aquí se suman los tramos.
+    """
+    servicio, salida = {}, {}
+    for r in recs:
+        if r.node != nodo_id:
+            continue
+        clave = (r.id_number, r.arrival_date)
+        servicio[clave] = servicio.get(clave, 0) + tramo(r)
+        if r.record_type == "service":
+            salida[clave] = r.exit_date
+    return [(clave[1], salida[clave], servicio[clave]) for clave in salida]
+
+
+def tiempo_ocupado(Q, recs, i, duracion):
+    """Minutos ocupados de los servidores: tramos terminados más lo ya hecho de los en curso."""
+    nodo = Q.transitive_nodes[i]
+    ocupado = sum(tramo(r) for r in recs if r.node == i + 1)
+    ocupado += sum(duracion - srv.cust.service_start_date for srv in nodo.servers if srv.busy)
+    return ocupado
+
+
 def utilizacion(Q, recs, i, duracion):
     """
     rho = tiempo ocupado de los servidores / (s * duracion).
-    Se calcula desde los registros (servicios terminados) más la parte ya hecha de los
-    servicios en curso al final. No se usa Q.transitive_nodes[i].server_utilisation porque,
-    al simular por tramos (simular_mes), CIW suma dos veces el servicio en curso al cierre de
-    cada día y la utilización puede salir > 1. En simular_dia ambos cálculos coinciden.
+    No se usa Q.transitive_nodes[i].server_utilisation porque, al simular por tramos
+    (simular_mes), CIW suma dos veces el servicio en curso al cierre de cada día y la
+    utilización puede salir > 1. En simular_dia ambos cálculos coinciden.
     """
     nodo = Q.transitive_nodes[i]
-    ocupado = sum(r.service_time for r in recs if r.node == i + 1)
-    ocupado += sum(duracion - srv.cust.service_start_date for srv in nodo.servers if srv.busy)
-    return ocupado / (capacidad_media(nodo) * duracion)
+    return tiempo_ocupado(Q, recs, i, duracion) / (capacidad_media(nodo) * duracion)
 
 
 def indicadores(Q, recs, duracion):
-    """W, Wq, L, Lq y rho por estación, más W del sistema y equipos reparados."""
+    """
+    W y Wq: promedio por paso terminado por cada estación.
+    L y Lq: promedio en el tiempo del número de equipos en la estación y en su fila, sumando
+    también lo que llevan los equipos que siguen dentro al final (la ley de Little aplicada
+    solo a los terminados los subestima cuando el horizonte es corto).
+    rho por estación, W del sistema y equipos reparados.
+    """
     resultado = {}
     for i, nombre in enumerate(NOMBRES):
-        nodo = [r for r in recs if r.node == i + 1]
-        if not nodo:
+        nodo_pasos = pasos(recs, i + 1)
+        if not nodo_pasos:
             continue
-        wq = statistics.mean(r.waiting_time for r in nodo)
-        w = statistics.mean(r.waiting_time + r.service_time for r in nodo)
-        tasa = len(nodo) / duracion              # atenciones por minuto
-        resultado[f"Wq_{nombre}"] = wq
-        resultado[f"W_{nombre}"] = w
-        resultado[f"Lq_{nombre}"] = tasa * wq    # Ley de Little
-        resultado[f"L_{nombre}"] = tasa * w
-        resultado[f"rho_{nombre}"] = utilizacion(Q, recs, i, duracion)
+        ocupado = tiempo_ocupado(Q, recs, i, duracion)
+        en_estacion = sum(salida - llegada for llegada, salida, _ in nodo_pasos)
+        en_estacion += sum(duracion - ind.arrival_date
+                           for ind in Q.transitive_nodes[i].all_individuals)
+        resultado[f"Wq_{nombre}"] = statistics.mean(s - a - srv for a, s, srv in nodo_pasos)
+        resultado[f"W_{nombre}"] = statistics.mean(s - a for a, s, _ in nodo_pasos)
+        resultado[f"Lq_{nombre}"] = (en_estacion - ocupado) / duracion
+        resultado[f"L_{nombre}"] = en_estacion / duracion
+        resultado[f"rho_{nombre}"] = ocupado / (capacidad_media(Q.transitive_nodes[i]) * duracion)
 
-    # Tiempo total en el sistema por equipo (desde que entra hasta que sale)
-    por_cliente = {}
+    # Tiempo total en el local por equipo, solo de los equipos que ya salieron del sistema:
+    # los que siguen dentro al final no tienen su tiempo completo y bajarían el promedio.
+    # W_sistema promedia todos los que salieron (incluye el 15% no reparable, que solo pasa
+    # por recepción); W_reparados, solo los equipos entregados después de control.
+    entrada, salida, reparado = {}, {}, {}
     for r in recs:
-        entrada, salida = por_cliente.get(r.id_number, (r.arrival_date, r.exit_date))
-        por_cliente[r.id_number] = (min(entrada, r.arrival_date), max(salida, r.exit_date))
-    resultado["W_sistema"] = statistics.mean(s - e for e, s in por_cliente.values())
+        entrada[r.id_number] = min(entrada.get(r.id_number, r.arrival_date), r.arrival_date)
+        if r.destination == -1:
+            salida[r.id_number] = r.exit_date
+            reparado[r.id_number] = r.node == 3
+    tiempos = {i: salida[i] - entrada[i] for i in salida}
+    resultado["W_sistema"] = statistics.mean(tiempos.values())
+    resultado["W_reparados"] = statistics.mean(t for i, t in tiempos.items() if reparado[i])
 
     # Equipos terminados = los que salieron desde control
     resultado["reparados"] = sum(1 for r in recs if r.node == 3 and r.destination == -1)
@@ -130,7 +181,7 @@ def simular_dia(semilla, lam=LAMBDA, tecnicos=3, **kw):
     ciw.seed(semilla)
     Q = ciw.Simulation(crear_red(lam, tecnicos, **kw))
     Q.simulate_until_max_time(T)
-    recs = [r for r in Q.get_all_records() if r.record_type == "service"]
+    recs = registros(Q)
     resultado = indicadores(Q, recs, T)
     resultado["pendientes_cierre"] = en_sistema(Q)
     return resultado
@@ -144,7 +195,7 @@ def simular_mes(semilla, lam=LAMBDA, tecnicos=3, dias=DIAS_MES, **kw):
     for d in range(1, dias + 1):
         Q.simulate_until_max_time(T * d)
         pendientes.append(en_sistema(Q))
-    recs = [r for r in Q.get_all_records() if r.record_type == "service"]
+    recs = registros(Q)
     resultado = indicadores(Q, recs, T * dias)
     resultado["reparados_dia"] = resultado.pop("reparados") / dias
     # % de equipos reparados que se entregan el mismo día en que llegaron
@@ -191,9 +242,9 @@ def costos_mensuales(servidores=SERVIDORES_BASE):
 
 
 def utilidad_mensual(reparados_dia, servidores=SERVIDORES_BASE, costo_extra=0):
-    ingresos = reparados_dia * DIAS_MES * MARGEN
+    margen = reparados_dia * DIAS_MES * MARGEN
     costos = costos_mensuales(servidores) + costo_extra
-    return ingresos, costos, ingresos - costos
+    return margen, costos, margen - costos
 
 
 def guardar_csv(resumen, ruta):
@@ -214,5 +265,5 @@ if __name__ == "__main__":
         print(f"{clave:20s} {media:8.2f} +/- {ic:.2f}")
     ing, cos, util = utilidad_mensual(resumen["reparados"][0])
     print(f"\nEconomía mensual (reparados/día x {DIAS_MES} días x ${MARGEN:,} de margen):")
-    print(f"  ingresos ${ing:,.0f} - costos ${cos:,.0f} = utilidad ${util:,.0f}")
+    print(f"  margen ${ing:,.0f} - costos ${cos:,.0f} = utilidad ${util:,.0f}")
     print("\nGuardado en resultados/caso_base.csv")

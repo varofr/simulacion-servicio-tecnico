@@ -60,21 +60,22 @@ def main():
                 "p_retrabajo": kw.get("p_retrabajo", P_RETRABAJO),
                 "lambda_max_teorico": lmax}
         for k in ["Wq_Reparación", "rho_Recepción", "rho_Reparación", "rho_Control",
-                  "W_sistema", "pct_mismo_dia", "reparados_dia", "pendientes_fin_mes",
+                  "W_sistema", "W_reparados", "pct_mismo_dia", "reparados_dia", "pendientes_fin_mes",
                   "pendientes_max"]:
             fila[k], fila[k + "_ic"] = r[k]
-        fila.update(ingresos=ing, costos=cos, utilidad=util)
+        fila.update(margen=ing, costos=cos, utilidad=util)
         filas.append(fila)
 
         print(f"{nombre}  (lambda = {lam_h}/h)")
         print(f"   Wq reparación {fila['Wq_Reparación']:6.1f} +/- {fila['Wq_Reparación_ic']:5.1f} min"
               f" | rho reparación {fila['rho_Reparación']:.2f}"
-              f" | W sistema {fila['W_sistema']:6.1f} +/- {fila['W_sistema_ic']:5.1f} min")
+              f" | W sistema {fila['W_sistema']:6.1f} +/- {fila['W_sistema_ic']:5.1f} min"
+              f" | W reparados {fila['W_reparados']:6.1f} +/- {fila['W_reparados_ic']:5.1f} min")
         print(f"   entregados el mismo día {fila['pct_mismo_dia']:5.1f}%"
               f" | pendientes al cierre día 26 {fila['pendientes_fin_mes']:5.1f}"
               f" (máx. {fila['pendientes_max']:.1f})"
               f" | lambda máx. teórico {lmax:.2f}/h")
-        print(f"   reparados/día {fila['reparados_dia']:5.2f} -> ingresos ${ing:,.0f}"
+        print(f"   reparados/día {fila['reparados_dia']:5.2f} -> margen ${ing:,.0f}"
               f" - costos ${cos:,.0f} = utilidad ${util:,.0f}\n")
 
     with open("resultados/mejoras.csv", "w", newline="", encoding="utf-8") as f:
